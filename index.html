@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Online Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 20px;
+      width: 400px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+    }
+    h2 { margin-bottom: 15px; }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #e0e0e0;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .options button:hover {
+      background: #ccc;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .next-btn {
+      margin-top: 15px;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2 id="question">Loading...</h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Next</button>
+    <p id="score"></p>
+  </div>
+
+  <script>
+    // --- Variables & Data Types ---
+    const quizQuestions = [
+      {
+        id: 1,
+        question: "What is the capital of France?",
+        options: ["Paris", "London", "Berlin", "Rome"],
+        correctAnswer: "Paris"
+      },
+      {
+        id: 2,
+        question: "Which is the largest planet in our solar system?",
+        options: ["Mars", "Earth", "Jupiter", "Venus"],
+        correctAnswer: "Jupiter"
+      },
+      {
+        id: 3,
+        question: "Who developed the theory of relativity?",
+        options: ["Newton", "Einstein", "Tesla", "Edison"],
+        correctAnswer: "Einstein"
+      }
+    ];
+
+    let currentQuestionIndex = 0; // number (tracking index)
+    let userAnswers = []; // array
+    let score = 0; // number
+    var legacyCounter = 0; // using var (legacy example)
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const scoreEl = document.getElementById("score");
+
+    function loadQuestion() {
+      feedbackEl.textContent = "";
+      let currentQ = quizQuestions[currentQuestionIndex]; // object
+      questionEl.textContent = currentQ.question;
+      optionsEl.innerHTML = "";
+
+      currentQ.options.forEach(option => {
+        let btn = document.createElement("button");
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(option);
+        optionsEl.appendChild(btn);
+      });
+
+      nextBtn.style.display = "none";
+    }
+
+    let selectedAnswer = null; // null before user chooses
+
+    function selectAnswer(answer) {
+      selectedAnswer = answer; // assignment operator
+      const currentQ = quizQuestions[currentQuestionIndex];
+      let isCorrect = (answer === currentQ.correctAnswer); // comparison -> boolean
+
+      if (isCorrect) {
+        score++; // mathematical operator (increment score)
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "green";
+      } else {
+        feedbackEl.textContent = `❌ Wrong! Correct: ${currentQ.correctAnswer}`;
+        feedbackEl.style.color = "red";
+      }
+
+      userAnswers[currentQuestionIndex] = answer; // array assignment
+      nextBtn.style.display = "inline-block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (selectedAnswer === null) { // null check
+        alert("Please select an answer before continuing.");
+        return;
+      }
+
+      currentQuestionIndex++;
+
+      if (currentQuestionIndex < quizQuestions.length) {
+        selectedAnswer = null;
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      questionEl.textContent = "Quiz Completed!";
+      optionsEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      nextBtn.style.display = "none";
+      scoreEl.textContent = `Your final score is ${score}/${quizQuestions.length}`;
+    }
+
+    // Demo of undefined handling:
+    function legacyFunction() {
+      var legacyValue; // undefined
+      legacyCounter++;
+      console.log("Legacy value is:", legacyValue, "Counter:", legacyCounter);
+    }
+
+    legacyFunction();
+
+    // Start quiz
+    loadQuestion();
+  </script>
+</body>
+</html>
